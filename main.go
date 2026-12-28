@@ -20,6 +20,19 @@ const SelfRepoURL = "https://github.com/ninepointlabs/autonomix-cli"
 
 var version = "dev" // Set by goreleaser
 
+// disableSelfTrack can be set to "true" at build time
+// (-ldflags "-X main.disableSelfTrack=true") by distro packages so
+// autonomix-cli does not overwrite the system-managed package.
+var disableSelfTrack = ""
+
+func selfTrackDisabled() bool {
+	return strings.EqualFold(strings.TrimSpace(disableSelfTrack), "true")
+}
+
+func init() {
+	manager.DisableSelfTrack = selfTrackDisabled()
+}
+
 //go:embed LICENSE
 var licenseText string
 
@@ -133,11 +146,29 @@ func argError(o opts, cmd, want string) int {
 	return fail(o, "Error: %s needs %s. Run 'autonomix-cli --help' for usage.", cmd, want)
 }
 
-// loadConfig loads the config and ensures autonomix-cli itself is tracked.
+// loadConfig loads the config and ensures autonomix-cli itself is tracked
+// unless self-tracking is disabled at build time.
 func loadConfig() (*config.Config, error) {
 	cfg, err := config.Load()
 	if err != nil {
 		return nil, err
+	}
+
+	if selfTrackDisabled() {
+		filtered := make([]config.App, 0, len(cfg.Apps))
+		removed := false
+		for _, app := range cfg.Apps {
+			if strings.EqualFold(strings.TrimRight(app.RepoURL, "/"), SelfRepoURL) {
+				removed = true
+				continue
+			}
+			filtered = append(filtered, app)
+		}
+		cfg.Apps = filtered
+		if removed {
+			return cfg, config.Save(cfg)
+		}
+		return cfg, nil
 	}
 
 	// Ensure self is tracked and version is up to date

@@ -41,7 +41,7 @@ install -m755 autonomix-cli ~/.local/bin/
 
 ### Keeping it updated with [autonomix-cli](https://github.com/ninepointlabs/autonomix-cli)
 
-Once installed, Autonomix CLI tracks itself automatically (there's no need to `add` it), so `autonomix-cli update` picks up new releases. To track another app, add its repository:
+Once installed from GitHub Releases, Autonomix CLI tracks itself automatically (there's no need to `add` it), so `autonomix-cli update` picks up new releases. Distro-packaged builds (such as Omarchy's package) disable self-tracking so updates stay managed by the system package manager. To track another app, add its repository:
 
 ```bash
 autonomix-cli add https://github.com/ninepointlabs/repokase
@@ -105,6 +105,10 @@ Unauthenticated, GitHub allows 60 API requests per hour, which runs out quickly 
 To update Autonomix apps whenever you run `omarchy update`, install the post-update hook:
 
 ```bash
+# Installed from a package (e.g. Omarchy / Arch):
+install -m755 /usr/share/doc/autonomix-cli/autonomix.hook ~/.config/omarchy/hooks/post-update.d/autonomix.hook
+
+# Or from a source checkout:
 install -m755 contrib/omarchy/autonomix.hook ~/.config/omarchy/hooks/post-update.d/autonomix.hook
 ```
 

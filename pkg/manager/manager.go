@@ -9,6 +9,13 @@ import (
 	"github.com/ninepointlabs/autonomix-cli/pkg/updater"
 )
 
+// SelfRepoURL is the upstream repository for autonomix-cli itself.
+const SelfRepoURL = "https://github.com/ninepointlabs/autonomix-cli"
+
+// DisableSelfTrack prevents tracking autonomix-cli itself (set by distro
+// packages so updates remain managed by the system package manager).
+var DisableSelfTrack bool
+
 // AddResult contains the info about the added app
 type AddResult struct {
 	App     config.App
@@ -33,6 +40,10 @@ func AddApp(cfg *config.Config, repoURL string) (*AddResult, error) {
 				repoURL = "https://github.com/" + pathParts[0] + "/" + pathParts[1]
 			}
 		}
+	}
+
+	if DisableSelfTrack && strings.EqualFold(repoURL, SelfRepoURL) {
+		return nil, fmt.Errorf("autonomix-cli is managed by your system package manager; self-tracking is disabled")
 	}
 
 	// Check if already exists
